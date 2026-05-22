@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniConnect - Login</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+    <div class="main-bg-overlay"></div>
+
+    <header class="glass-header">
+        <h1>UNICONNECT</h1>
+        <button class="faq-btn" type="button" onclick="openFAQ()">FAQ</button>
+    </header>
+
+    <main class="auth-wrapper">
+        <section class="login-stack">
+
+            <div class="helmet-wrapper">
+                <img src="{{ url_for('static', filename='images/helmet.png') }}"
+                     alt="UniConnect Helmet"
+                     class="top-helmet">
+
+                <div class="helmet-eye-area">
+                    <span class="helmet-eye-dot left-dot"></span>
+                    <span class="helmet-eye-dot right-dot"></span>
+                </div>
+            </div>
+
+            <div class="login-container">
+                <div class="login-top">
+                    <p class="login-kicker">Campus Organization Hub</p>
+                    <h2>Login</h2>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+                    <button type="submit">Login</button>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="error-message {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+                </form>
+
+                <p class="forgot-text">
+                    <a href="{{ url_for('auth.forgot_password') }}">Forgot Password?</a>
+                </p>
+
+                <p class="register-text">
+                    Don’t have an account?
+                    <a href="{{ url_for('auth.register') }}">Register</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <div id="faqModal" class="faq-modal">
+        <div class="faq-card">
+            <button class="faq-close" type="button" onclick="closeFAQ()">×</button>
+
+            <h2>Frequently Asked Questions</h2>
+
+            <div class="faq-content">
+
+                <div class="faq-item">
+                    <h3>1. What is the UNICONNECT?</h3>
+                    <p>The UNICONNECT is an organizational management system that supports students, organization officers, and administrators.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>2. Who can use this system?</h3>
+                    <p>All students, organization officers, and staff of the campus can access and use the system.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>3. How do I create an account?</h3>
+                    <p>Click the Register button and fill in the required information.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>4. What should I do if I forget my password?</h3>
+                    <p>Click Forgot Password and fill in the required information.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>5. How can I join an organization?</h3>
+                    <p>Go to the organization page, select your preferred organization, and click Apply to Join.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>6. How will I know if my application is approved?</h3>
+                    <p>You will receive a notification in the system and an email confirmation once your application is approved or rejected.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>7. Can I join multiple organizations?</h3>
+                    <p>Yes, you can apply and join multiple organizations depending on their policies.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>8. How do I register for an event?</h3>
+                    <p>Go to the Events section, choose an event, and click “Register.”</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>9. How do I know upcoming events?</h3>
+                    <p>Upcoming events are displayed in the calendar and events page of the system.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>10. Is attendance required for events?</h3>
+                    <p>Some events require attendance, which may be recorded.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>11. What should I do if the system is not working properly?</h3>
+                    <p>Try refreshing the page or logging in again.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>12. Who can I contact for help?</h3>
+                    <p>You can contact the system administrator or your organization officer.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("mousemove", function(e) {
+            document.querySelectorAll(".helmet-eye-dot").forEach(dot => {
+                const rect = dot.parentElement.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+
+                const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+                const moveDistance = 5;
+
+                const x = Math.cos(angle) * moveDistance;
+                const y = Math.sin(angle) * moveDistance;
+
+                dot.style.transform = `translate(${x}px, ${y}px)`;
+            });
+        });
+
+        function openFAQ() {
+            document.getElementById("faqModal").classList.add("show");
+        }
+
+        function closeFAQ() {
+            document.getElementById("faqModal").classList.remove("show");
+        }
+
+        window.addEventListener("click", function(e) {
+            const modal = document.getElementById("faqModal");
+            if (e.target === modal) closeFAQ();
+        });
+    </script>
+</body>
+</html>

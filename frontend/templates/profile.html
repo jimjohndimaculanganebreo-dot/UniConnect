@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | UniConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="split-container">
+        <!-- Left Panel: Scrollable Content -->
+        <main class="left-panel">
+            <nav class="navbar">
+                <div class="nav-brand">Uni<strong>Connect</strong></div>
+                <div class="nav-links">
+                    <a href="{{ url_for('home.home_page') }}" class="btn-back"><span>←</span> Back to Dashboard</a>
+                </div>
+            </nav>
+
+            <header class="profile-header">
+                <h1>User Profile</h1>
+                <p class="subtitle">Membership Overview</p>
+            </header>
+
+            <section class="membership-section">
+                <h3 class="section-title">Joined Organizations</h3>
+                <div class="membership-grid">
+                    {% for m in memberships %}
+                    <div class="glass-card status-card {{ m.Status.lower() }}">
+                        <div class="card-content">
+                            <div class="card-header">
+                                <h4>{{ m.organization.OrgName }}</h4>
+                                <span class="status-indicator"></span>
+                            </div>
+                            <div class="card-body">
+                                <span class="role-tag">{{ m.Role }}</span>
+                                <small class="status-label">{{ m.Status|upper }}</small>
+                            </div>
+                        </div>
+                        <div class="card-action">
+                            {% if m.Status == 'Active' %}
+                                <a href="{{ url_for('home.org_details', org_id=m.OrgID) }}" class="enter-btn">ENTER HUB</a>
+                                
+                                {# Check if user is an officer of this org OR a global staff member #}
+                                {% if m.Role in ['President', 'Officer'] or session.get('is_global_staff') == 1 %}
+                                    <a href="{{ url_for('home.manage_org_dashboard', org_id=m.OrgID) }}" class="manage-btn">MANAGE ROLES</a>
+                                {% endif %}
+                            {% else %}
+                                <div class="enter-btn disabled">PENDING APPROVAL</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="empty-msg">You haven't joined any organizations yet.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+
+        <!-- Right Panel: Fixed Sidebar -->
+        <aside class="right-panel">
+            <div class="sidebar-content">
+                <h2 class="sidebar-title">Account Details</h2>
+                
+                <div class="user-glass-profile">
+                    <div class="avatar-wrapper">
+                        <div class="user-avatar">{{ (user.FirstName or 'U')[0] }}</div>
+                    </div>
+                    
+                    <div class="user-details">
+                        <h2>{{ user.FirstName }} {{ user.LastName }}</h2>
+                        <span class="program-badge">{{ user.Program }}</span>
+                    </div>
+                    
+                    <div class="info-group-container">
+                        <div class="info-group">
+                            <label>Department</label>
+                            <p>{{ user.Department }}</p>
+                        </div>
+                        <div class="info-group">
+                            <label>University Email</label>
+                            <p class="email-text">{{ user.Email }}</p>
+                        </div>
+                    </div>
+
+                    {% if session.get('is_global_staff') == 1 %}
+                    <div class="staff-tools">
+                        <h3>🛡️ ADMIN PANEL</h3>
+                        <p>Create and manage university-wide organizations and logos.</p>
+                        <a href="{{ url_for('staff.manage_bsu_orgs') }}" class="admin-btn">MANAGE BSU ORGS</a>
+                    </div>
+                    {% endif %}
+
+                    <a href="{{ url_for('auth.logout') }}" class="logout-btn-glass">Logout Account</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</body>
+</html>

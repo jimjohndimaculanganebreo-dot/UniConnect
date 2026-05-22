@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage {{ org.OrgName }} | UniConnect</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_org.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="dashboard-shell">
+
+    <aside class="sidebar">
+        <div class="brand">UNICONNECT</div>
+
+        <div class="side-menu">
+            <a href="{{ url_for('home.home_page') }}" class="side-link active">
+                <span>🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('home.profile') }}" class="side-link">
+                <span>👤</span>
+                My Profile
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+
+        <nav class="topbar">
+            <div class="breadcrumb">Home / Manage Organization</div>
+
+            <a href="{{ url_for('home.org_details', org_id=org.OrgID) }}" class="back-btn">
+                ← Back to Organization
+            </a>
+        </nav>
+
+        <div class="content-area">
+
+            <header class="hero-section">
+                <p class="eyebrow">Organization Control Center</p>
+                <h1>Manage {{ org.OrgName }}</h1>
+                <div class="hero-line"></div>
+
+                <p class="hero-desc">
+                    Create announcements, schedule events, approve applications,
+                    and manage the member hierarchy of this organization.
+                </p>
+            </header>
+
+            <main class="admin-grid">
+
+                <section class="admin-card">
+                    <div class="card-header">
+                        <div class="card-icon">📢</div>
+                        <div>
+                            <p class="card-tag">Broadcast</p>
+                            <h3>Post Announcement</h3>
+                        </div>
+                    </div>
+
+                    <p class="card-desc">Notify all organization members about important updates.</p>
+
+                    {% if not is_staff %}
+                    <form action="{{ url_for('home.post_announcement', org_id=org.OrgID) }}" method="POST" class="styled-form">
+                        <input type="text" name="title" placeholder="Announcement Title" required>
+                        <textarea name="content" placeholder="Write your announcement here..." required></textarea>
+                        <button type="submit" class="primary-btn">Send Broadcast</button>
+                    </form>
+                    {% else %}
+                    <div class="empty-state">Only Organization Admins can broadcast.</div>
+                    {% endif %}
+                </section>
+
+                <section class="admin-card">
+                    <div class="card-header">
+                        <div class="card-icon">📅</div>
+                        <div>
+                            <p class="card-tag">Calendar</p>
+                            <h3>Schedule Event</h3>
+                        </div>
+                    </div>
+
+                    <p class="card-desc">Add an event to the global campus calendar.</p>
+
+                    {% if not is_staff %}
+                    <form action="{{ url_for('home.create_event', org_id=org.OrgID) }}" method="POST" class="styled-form">
+                        <input type="text" name="event_title" placeholder="Event Name" required>
+                        <input type="date" name="event_date" required>
+                        <textarea name="event_desc" placeholder="Describe the event..." required></textarea>
+                        <button type="submit" class="primary-btn">Schedule Event</button>
+                    </form>
+                    {% else %}
+                    <div class="empty-state">Only Organization Admins can schedule events.</div>
+                    {% endif %}
+                </section>
+
+                <section class="admin-card management-card">
+                    <div class="card-header">
+                        <div class="card-icon">🛡️</div>
+                        <div>
+                            <p class="card-tag">Members</p>
+                            <h3>Approvals & Roles</h3>
+                        </div>
+                    </div>
+
+                    <p class="card-desc">Manage applications, approvals, roles, and active members.</p>
+
+                    <div class="scroll-area">
+
+                        <h4 class="sub-label">Pending Applications</h4>
+
+                        {% for m in memberships if m.Status == 'Pending' %}
+                        <div class="data-row application-row">
+
+                            <div class="application-top">
+                                <span class="user-name">
+                                    {{ m.user.FirstName }} {{ m.user.LastName }}
+                                </span>
+
+                                <div class="action-group">
+                                    <a href="{{ url_for('home.approve_membership', m_id=m.MembershipID) }}" class="badge-btn approve">Approve</a>
+                                    <a href="{{ url_for('home.reject_membership', m_id=m.MembershipID) }}" class="badge-btn reject">Reject</a>
+                                </div>
+                            </div>
+
+                            <div class="submission-proof">
+                                <strong>Proof / Link:</strong>
+
+                                {% if m.Submission %}
+                                    {% if m.Submission.startswith('http') %}
+                                        <a href="{{ m.Submission }}" target="_blank">{{ m.Submission }}</a>
+                                    {% else %}
+                                        <a href="https://{{ m.Submission }}" target="_blank">{{ m.Submission }}</a>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="no-submission">No submission.</span>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                        {% else %}
+                        <div class="empty-mini">No pending applications.</div>
+                        {% endfor %}
+
+                        <h4 class="sub-label member-label">Member Hierarchy</h4>
+
+                        {% for m in memberships if m.Status == 'Active' %}
+                            {% if is_staff %}
+                            <form action="{{ url_for('staff.update_member_role', org_id=org.OrgID) }}" method="POST" class="data-row-form staff-member-box">
+
+                                <div class="staff-member-name">
+                                    {{ m.user.FirstName }} {{ m.user.LastName }}
+                                </div>
+
+                                <div class="staff-member-actions">
+                                    <select name="role" class="glass-select">
+                                        <option value="President" {% if m.Role == 'President' %}selected{% endif %}>Pres</option>
+                                        <option value="Officer" {% if m.Role == 'Officer' %}selected{% endif %}>Offr</option>
+                                        <option value="Member" {% if m.Role == 'Member' %}selected{% endif %}>Memb</option>
+                                    </select>
+
+                                    <input type="hidden" name="membership_id" value="{{ m.MembershipID }}">
+
+                                    <button type="submit" class="btn-save-mini">Save</button>
+
+                                    {% if m.UserID != session['user_id'] %}
+                                    <a href="{{ url_for('home.kick_member', m_id=m.MembershipID) }}" 
+                                       class="badge-btn kick"
+                                       onclick="return confirm('Are you sure you want to remove this member from the organization?');">
+                                        Kick
+                                    </a>
+                                    {% endif %}
+                                </div>
+
+                            </form>
+                            {% else %}
+                            <div class="data-row">
+                                <span class="user-name">
+                                    {{ m.user.FirstName }} {{ m.user.LastName }}
+                                </span>
+
+                                <div class="input-inline-group">
+                                    <span class="role-label">{{ m.Role }}</span>
+
+                                    {% if m.UserID != session['user_id'] %}
+                                    <a href="{{ url_for('home.kick_member', m_id=m.MembershipID) }}" 
+                                       class="badge-btn kick"
+                                       onclick="return confirm('Are you sure you want to remove this member from the organization?');">
+                                        Kick
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                        <div class="empty-mini">No active members yet.</div>
+                        {% endfor %}
+
+                    </div>
+                </section>
+
+            </main>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

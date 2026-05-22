@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | UniConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+</head>
+<body>
+    <main class="dashboard">
+        <aside class="sidebar">
+            <div class="side-brand">UniConnect</div>
+
+            <div class="side-menu">
+                <a class="side-item active">🏠 <span>Dashboard</span></a>
+                <a href="{{ url_for('home.profile') }}" class="side-item profile-side">👤 <span>My Profile</span></a>
+            </div>
+        </aside>
+
+        <section class="main-panel">
+            <nav class="topbar">
+                <div class="breadcrumb">Home / Dashboard</div>
+
+                <div class="search-wrapper">
+                    <input type="text" id="orgSearch" placeholder="Search Orgs..." onkeyup="filterOrgs()">
+                </div>
+
+                <div class="nav-links">
+                    <button class="calendar-btn" onclick="openCalendar(event)" title="Campus Schedule">📅</button>
+
+                    <div class="notif-wrapper" onclick="toggleNotifs(event)">
+                        <span class="bell-icon">🔔</span>
+
+                        {% if unread_count > 0 %}
+                            <span class="notif-badge" id="notifBadge">{{ unread_count }}</span>
+                        {% endif %}
+
+                        <div id="notifDropdown" class="notif-dropdown">
+                            <p class="notif-header">NOTIFICATIONS</p>
+
+                            <div id="notifList">
+                                {% for notif in notifications %}
+                                    <div class="notif-item">{{ notif.Content }}</div>
+                                {% else %}
+                                    <div class="notif-item">No new notifications.</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <section class="campus-section">
+                <div class="campus-header">
+                    <p class="campus-kicker">Campus Organization Hub</p>
+                    <h1>Explore Campus</h1>
+                    <p class="campus-subtitle">
+                        Discover organizations, view details, and stay connected with campus activities.
+                    </p>
+
+                    <div class="filter-row">
+                        <button class="filter-chip active" onclick="filterDept('all', this)">All</button>
+
+                        <button class="filter-chip" onclick="filterDept('General', this)">
+                            General
+                        </button>
+
+                        <button class="filter-chip" onclick="filterDept('CABE', this)">
+                            CABE
+                        </button>
+
+                        <button class="filter-chip" onclick="filterDept('CAS', this)">
+                            CAS
+                        </button>
+
+                        <button class="filter-chip" onclick="filterDept('CTE', this)">
+                            CTE
+                        </button>
+
+                        <button class="filter-chip" onclick="filterDept('CICS', this)">
+                            CICS
+                        </button>
+
+                        <button class="filter-chip" onclick="filterDept('CET', this)">
+                            CET
+                        </button>
+                    </div>
+                </div>
+
+                <div class="carousel-container">
+                    <div class="carousel-viewport" id="orgGrid">
+                        {% for org in organizations %}
+                            <div class="card org-card" data-name="{{ org.OrgName.lower() }}" data-dept="{{ org.Department }}">
+                                <div class="org-logo-container">
+                                    {% if org.Logo and org.Logo != 'none' %}
+                                        <img src="{{ url_for('static', filename='uploads/logos/' + org.Logo) }}"
+                                             onerror="this.src='{{ url_for('static', filename='images/' + org.OrgName + '.png') }}';"
+                                             alt="{{ org.OrgName }}">
+                                    {% else %}
+                                        <img src="{{ url_for('static', filename='images/' + org.OrgName + '.png') }}"
+                                             onerror="this.src='{{ url_for('static', filename='images/default_logo.png') }}';"
+                                             alt="{{ org.OrgName }}">
+                                    {% endif %}
+                                </div>
+
+                                <p class="org-status">Today</p>
+                                <h3>{{ org.OrgName }}</h3>
+                                <p class="dept-tag">{{ org.Department }}</p>
+
+                                <a href="{{ url_for('home.org_details', org_id=org.OrgID) }}" class="card-footer">View Details</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <div id="calendarModal" class="calendar-modal">
+        <div class="calendar-modal-card">
+            <div class="calendar-modal-header">
+                <div>
+                    <p class="calendar-kicker">Campus Schedule</p>
+                    <h2>Events Calendar</h2>
+                </div>
+                <button class="calendar-close" onclick="closeCalendar(event)">×</button>
+            </div>
+
+            <div id="calendar-container">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let calendar;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarEl = document.getElementById('calendar');
+
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                height: 'auto',
+                headerToolbar: {
+                    left: 'prev,next',
+                    center: 'title',
+                    right: 'today'
+                },
+                events: "{{ url_for('home.get_calendar_events') }}",
+                eventClick: function(info) {
+                    if (info.event.url) {
+                        info.jsEvent.preventDefault();
+                        window.location.href = info.event.url;
+                    }
+                }
+            });
+
+            calendar.render();
+        });
+
+        function openCalendar(e) {
+            e.stopPropagation();
+
+            const modal = document.getElementById('calendarModal');
+            modal.classList.add('show');
+
+            setTimeout(() => {
+                if (calendar) {
+                    calendar.updateSize();
+                }
+            }, 180);
+        }
+
+        function closeCalendar(e) {
+            e.stopPropagation();
+            document.getElementById('calendarModal').classList.remove('show');
+        }
+
+        function filterOrgs() {
+            let query = document.getElementById('orgSearch').value.toLowerCase();
+
+            document.querySelectorAll('.org-card').forEach(card => {
+                card.style.display = card.dataset.name.includes(query) ? "flex" : "none";
+            });
+        }
+
+        function filterDept(dept, btn) {
+            document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.org-card').forEach(card => {
+                card.style.display = (dept === 'all' || card.dataset.dept === dept) ? "flex" : "none";
+            });
+        }
+
+        function toggleNotifs(e) {
+            e.stopPropagation();
+
+            const dropdown = document.getElementById('notifDropdown');
+            dropdown.classList.toggle('show');
+
+            fetch("{{ url_for('home.mark_notifications_read') }}", {
+                method: "POST"
+            }).then(() => {
+                const badge = document.getElementById('notifBadge');
+                if (badge) {
+                    badge.remove();
+                }
+            });
+        }
+
+        window.onclick = function(e) {
+            const dropdown = document.getElementById('notifDropdown');
+            const modal = document.getElementById('calendarModal');
+
+            if (dropdown && !e.target.closest('.notif-wrapper')) {
+                dropdown.classList.remove('show');
+            }
+
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
+        };
+    </script>
+</body>
+</html>

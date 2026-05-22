@@ -1,0 +1,428 @@
+:root {
+    --bg-main: #0b0f1d;
+    --bg-panel: #202535;
+    --bg-sidebar: #0b0f1d;
+    --card-bg: #272c3e;
+    --card-border: rgba(255, 255, 255, 0.10);
+
+    --red: #d31322;
+    --red-light: #ff3b4f;
+    --red-dark: #8d000b;
+
+    --text: #ffffff;
+    --muted: rgba(255, 255, 255, 0.62);
+    --soft: rgba(255, 255, 255, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background: #9b9b9b;
+    overflow: hidden;
+}
+
+.split-container {
+    width: calc(100vw - 70px);
+    height: calc(100vh - 70px);
+    margin: 35px auto;
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    overflow: hidden;
+    border-radius: 32px;
+    background: var(--bg-panel);
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+/* LEFT PANEL */
+
+.left-panel {
+    height: 100%;
+    overflow-y: auto;
+    padding: 50px;
+    background: var(--bg-panel);
+}
+
+.navbar {
+    height: 82px;
+    margin: -50px -50px 42px;
+    padding: 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.nav-brand {
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+.btn-back {
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: white;
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 900;
+    transition: 0.25s ease;
+}
+
+.btn-back:hover {
+    background: var(--red);
+}
+
+/* HEADER */
+
+.profile-header h1 {
+    margin: 0;
+    font-size: clamp(3.4rem, 6vw, 5.4rem);
+    font-weight: 900;
+    letter-spacing: -4px;
+    line-height: 0.95;
+}
+
+.profile-header h1::after {
+    content: "";
+    display: block;
+    width: 90px;
+    height: 5px;
+    margin-top: 24px;
+    border-radius: 999px;
+    background: var(--red-light);
+    box-shadow: 0 0 25px rgba(255, 59, 79, 0.45);
+}
+
+.subtitle {
+    margin: 28px 0 36px;
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.section-title {
+    margin: 0 0 22px;
+    color: var(--red-light);
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+/* MEMBERSHIP CARDS */
+
+.membership-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+    gap: 24px;
+    padding-bottom: 45px;
+}
+
+.glass-card {
+    min-height: 250px;
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.035)),
+        var(--card-bg);
+    border: 1px solid var(--card-border);
+    transition: 0.25s ease;
+}
+
+.glass-card::before {
+    content: "";
+    position: absolute;
+    left: -40px;
+    right: -40px;
+    bottom: -80px;
+    height: 165px;
+    background: radial-gradient(circle, rgba(255, 59, 79, 0.35), transparent 66%);
+}
+
+.glass-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255,59,79,0.45);
+}
+
+.card-content {
+    padding: 26px;
+    position: relative;
+    z-index: 2;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.card-header h4 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+}
+
+.status-indicator {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--red-light);
+    box-shadow: 0 0 20px rgba(255,59,79,0.75);
+}
+
+.card-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.role-tag {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--red);
+    color: white;
+    font-size: 0.62rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.status-label {
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 900;
+}
+
+.card-action {
+    padding: 18px 22px;
+    background: rgba(0,0,0,0.22);
+    border-top: 1px solid rgba(255,255,255,0.07);
+    position: relative;
+    z-index: 2;
+}
+
+.enter-btn,
+.manage-btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    border-radius: 999px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    transition: 0.25s ease;
+}
+
+.enter-btn {
+    background: #ffffff;
+    color: #4d0007;
+}
+
+.manage-btn {
+    margin-top: 10px;
+    background: rgba(255,255,255,0.07);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.10);
+}
+
+.enter-btn:hover,
+.manage-btn:hover {
+    background: var(--red);
+    color: white;
+}
+
+.enter-btn.disabled {
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.45);
+}
+
+/* RIGHT PANEL */
+
+.right-panel {
+    height: 100%;
+    padding: 36px 24px;
+    background: var(--bg-sidebar);
+    border-left: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-title {
+    margin: 0 0 24px;
+    color: var(--red-light);
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.user-glass-profile {
+    flex: 1;
+    padding: 30px 20px;
+    border-radius: 28px;
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025)),
+        rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.09);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+.user-avatar {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 900;
+    box-shadow: 0 0 38px rgba(255,59,79,0.38);
+}
+
+.user-details h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.program-badge {
+    display: block;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.info-group-container {
+    margin-top: 28px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.06);
+    text-align: left;
+}
+
+.info-group label {
+    font-size: 0.55rem;
+    color: rgba(255,255,255,0.35);
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.info-group p {
+    margin: 6px 0 16px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    word-break: break-all;
+}
+
+.staff-tools {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(211,19,34,0.12);
+    border: 1px solid rgba(211,19,34,0.25);
+    text-align: left;
+}
+
+.staff-tools h3 {
+    margin: 0 0 8px;
+    font-size: 0.76rem;
+    font-weight: 900;
+}
+
+.staff-tools p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+.admin-btn {
+    display: block;
+    padding: 11px;
+    border-radius: 999px;
+    background: white;
+    color: #4d0007;
+    text-decoration: none;
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 900;
+}
+
+.logout-btn-glass {
+    margin-top: auto;
+    padding: 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.10);
+    color: white;
+    text-decoration: none;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 900;
+    transition: 0.25s ease;
+}
+
+.logout-btn-glass:hover {
+    background: var(--red);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    html,
+    body {
+        overflow-y: auto;
+    }
+
+    .split-container {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        margin: 0;
+        border-radius: 0;
+        grid-template-columns: 1fr;
+    }
+
+    .left-panel,
+    .right-panel {
+        height: auto;
+    }
+
+    .left-panel {
+        padding: 30px;
+    }
+
+    .navbar {
+        margin: -30px -30px 34px;
+        padding: 24px 30px;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+}

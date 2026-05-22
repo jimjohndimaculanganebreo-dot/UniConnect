@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ org.OrgName }} | UniConnect</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/org_details.css') }}">
+</head>
+<body>
+
+<div class="dashboard-shell">
+
+    <aside class="sidebar">
+        <div class="brand">UNICONNECT</div>
+
+        <div class="side-menu">
+            <a href="{{ url_for('home.home_page') }}" class="side-link active">
+                <span>🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('home.profile') }}" class="side-link">
+                <span>👤</span>
+                My Profile
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+
+        <nav class="topbar">
+            <div class="breadcrumb">Home / Organization Details</div>
+
+            <a href="{{ url_for('home.home_page') }}" class="back-btn">
+                ← Back to Explore
+            </a>
+        </nav>
+
+        <div class="content-area">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <section class="hero-section">
+                <p class="eyebrow">Official Organization</p>
+                <h1>{{ org.OrgName }}</h1>
+                <div class="hero-line"></div>
+
+                <p class="hero-desc">
+                    Welcome to the official portal for <strong>{{ org.OrgName }}</strong>.
+                    Stay updated with announcements, organization news, and membership details
+                    within the BatStateU Lipa community.
+                </p>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <span class="stat-label">Announcements</span>
+                        <strong>{{ announcements|length }}</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-label">Org Status</span>
+                        <strong>Active</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-label">Community</span>
+                        <strong>Open</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="details-grid">
+
+                <div class="about-card">
+                    <div class="org-logo-box">
+
+                        {% set org_file = org.OrgName|lower|replace(' ', '_') %}
+
+                        <img 
+                            src="{{ url_for('static', filename='uploads/logos/' ~ org_file ~ '.png') }}"
+                            alt="{{ org.OrgName }}"
+
+                            onerror="
+                                if (!this.dataset.step) {
+
+                                    this.dataset.step = 'jpg_uploads';
+                                    this.src = '{{ url_for('static', filename='uploads/logos/' ~ org_file ~ '.jpg') }}';
+
+                                } else if (this.dataset.step === 'jpg_uploads') {
+
+                                    this.dataset.step = 'png_images';
+                                    this.src = '{{ url_for('static', filename='images/' ~ org_file ~ '.png') }}';
+
+                                } else if (this.dataset.step === 'png_images') {
+
+                                    this.dataset.step = 'jpg_images';
+                                    this.src = '{{ url_for('static', filename='images/' ~ org_file ~ '.jpg') }}';
+
+                                } else {
+
+                                    this.style.display = 'none';
+                                    this.parentElement.innerHTML = '<span>{{ org.OrgName[0] }}</span>';
+
+                                }
+                            "
+                        >
+
+                    </div>
+
+                    <p class="card-tag">About Our Community</p>
+
+                    <h2>{{ org.OrgName }}</h2>
+
+                    <p class="about-text">
+                        {{ org.Description if org.Description else "This organization has not added a detailed description yet." }}
+                    </p>
+
+                    {% if org.Department %}
+                        <div class="department-pill">{{ org.Department }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="membership-card">
+                    <p class="card-tag">Management & Membership</p>
+
+                    {% if is_staff %}
+                        <div class="status-badge active">🛡️ System Staff</div>
+                        <p class="membership-note">
+                            Administrative override active. You can manage this organization.
+                        </p>
+
+                        <a href="{{ url_for('home.manage_org_dashboard', org_id=org.OrgID) }}" class="primary-btn">
+                            Manage Organization
+                        </a>
+
+                    {% elif is_admin %}
+                        <div class="role-header">
+                            <span>⭐</span>
+                            <strong>{{ my_membership.Role|upper }}</strong>
+                        </div>
+
+                        <p class="membership-note">
+                            You have administrative access to this organization.
+                        </p>
+
+                        <a href="{{ url_for('home.manage_org_dashboard', org_id=org.OrgID) }}" class="primary-btn">
+                            Manage Organization
+                        </a>
+
+                    {% elif my_membership and my_membership.Status == 'Active' %}
+                        <div class="status-badge active">✓ Verified Member</div>
+                        <p class="membership-note">
+                            You are already a member of this community.
+                        </p>
+
+                    {% elif my_membership and my_membership.Status == 'Pending' %}
+                        <div class="status-badge pending">⌛ Pending Approval</div>
+                        <p class="membership-note">
+                            Wait for an officer to review your request.
+                        </p>
+
+                    {% else %}
+                        <h3>Join Organization</h3>
+
+                        <form action="{{ url_for('home.apply_membership', org_id=org.OrgID) }}" method="POST">
+
+                            {% if org.Requirements and org.Requirements != 'N/A' %}
+                                <p class="membership-note">
+                                    <strong>Requirements:</strong> {{ org.Requirements }}
+                                </p>
+
+                                <textarea 
+                                    name="submission_data" 
+                                    placeholder="Paste your Google Drive / YouTube / document link here."
+                                    required
+                                ></textarea>
+                            {% else %}
+                                <p class="membership-note">
+                                    No specific requirements needed for this organization.
+                                </p>
+
+                                <input type="hidden" name="submission_data" value="N/A">
+                            {% endif %}
+
+                            <button type="submit" class="primary-btn">
+                                Submit Application
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+            </section>
+
+            <section class="news-section">
+                <div class="section-heading">
+                    <p class="eyebrow">Latest Updates</p>
+                    <h2>Organization News</h2>
+                </div>
+
+                <div class="news-grid">
+                    {% for ann in announcements %}
+                        <div class="news-card">
+                            <span class="news-date">
+                                {{ ann.AnnouncementDate.strftime('%b %d, %Y') }}
+                            </span>
+
+                            <h3>{{ ann.AnnouncementTitle }}</h3>
+                            <p>{{ ann.AnnouncementContent }}</p>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <p>No recent updates yet.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/org_details.js') }}"></script>
+</body>
+</html>

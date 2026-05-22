@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Organizations | UniConnect</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bsu_orgs.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="dashboard-shell">
+
+    <aside class="sidebar">
+        <div class="brand">UNICONNECT</div>
+
+        <div class="side-menu">
+            <a href="{{ url_for('home.home_page') }}" class="side-link active">
+                <span>🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('home.profile') }}" class="side-link">
+                <span>👤</span>
+                My Profile
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+
+        <nav class="topbar">
+            <div class="breadcrumb">Home / Manage Organizations</div>
+
+            <a href="{{ url_for('home.profile') }}" class="back-btn">
+                ← Back to Profile
+            </a>
+        </nav>
+
+        <div class="content-area">
+
+            <section class="hero-section">
+                <p class="eyebrow">System Administration</p>
+                <h1>Organization Central</h1>
+                <div class="hero-line"></div>
+
+                <p class="hero-desc">
+                    Establish and oversee university student organizations. Manage branding,
+                    departments, descriptions, requirements, and administrative access.
+                </p>
+            </section>
+
+            <section class="management-grid">
+
+                <aside class="admin-card register-card">
+                    <div class="card-header">
+                        <div class="card-icon">🏛️</div>
+                        <div>
+                            <p class="card-tag">Create</p>
+                            <h3>Register New Org</h3>
+                        </div>
+                    </div>
+
+                    <form action="{{ url_for('staff.create_org') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+
+                        <div class="form-group">
+                            <label>Organization Name</label>
+                            <input type="text" name="org_name" placeholder="Enter official name..." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Department / College</label>
+                            <input type="text" name="department" placeholder="e.g., CICS, CABEIHM" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Logo Asset</label>
+                            <input type="file" name="logo" accept="image/png, image/jpeg">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea name="description" rows="5" placeholder="Define the organization's mission..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Does this organization have requirements?</label>
+
+                            <select name="has_requirements" class="admin-select" required>
+                                <option value="no">No, no requirements needed</option>
+                                <option value="yes">Yes, applicant must submit a link</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Requirements Details</label>
+                            <textarea 
+                                name="requirements" 
+                                rows="4" 
+                                placeholder="Example: Submit a Google Drive link containing COR, CV, Letter of Intent, and other documents. Leave blank if none."
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-save">Create Organization</button>
+                    </form>
+                </aside>
+
+                <main class="admin-card organizations-card">
+                    <div class="card-header">
+                        <div class="card-icon">📋</div>
+                        <div>
+                            <p class="card-tag">Database</p>
+                            <h3>Active Organizations</h3>
+                        </div>
+                    </div>
+
+                    <div class="scroll-box">
+                        {% if organizations %}
+                        <table class="org-table">
+                            <thead>
+                                <tr>
+                                    <th>Logo</th>
+                                    <th>Org Name</th>
+                                    <th>Department</th>
+                                    <th>Requirements</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for org in organizations %}
+                                <tr>
+                                    <td>
+                                        <img 
+                                            src="{{ url_for('static', filename='uploads/logos/' ~ (org.Logo if org.Logo else 'none')) }}"
+                                            onerror="
+                                                this.onerror=null;
+                                                this.src='{{ url_for('static', filename='images/' ~ org.OrgName|lower|replace(' ', '_') ~ '.png') }}';
+                                            "
+                                            class="org-logo-circle"
+                                            alt="{{ org.OrgName }}"
+                                        >
+                                    </td>
+
+                                    <td class="org-name-cell">{{ org.OrgName }}</td>
+
+                                    <td>
+                                        <span class="dept-tag">{{ org.Department or 'N/A' }}</span>
+                                    </td>
+
+                                    <td>
+                                        {% if org.Requirements and org.Requirements != 'N/A' %}
+                                            <span class="requirements-text has-req">{{ org.Requirements }}</span>
+                                        {% else %}
+                                            <span class="requirements-text no-req">N/A</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <form action="{{ url_for('staff.delete_org', org_id=org.OrgID) }}" method="POST"
+                                              onsubmit="return confirm('WARNING: This will permanently delete {{ org.OrgName }} and all associated members/events. Proceed?');">
+                                            <button type="submit" class="btn-delete">Terminate</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <div class="empty-state">
+                            <p>No organizations found in the database.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </main>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
